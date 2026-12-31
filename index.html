@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#121a23">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Ledger</title>
+<title>Diary</title>
 <style>
 :root{color-scheme:dark;--bg:#121a23;--card:#1a2430;--field:#141d27;--line:#2d3b4b;--text:#e9eef3;--mute:#9aabbc;--accent:#8fc3ae;--on:#0e1d18;--danger:#f09088}
 :root[data-theme=light]{color-scheme:light;--bg:#eef1f4;--card:#fff;--field:#f8fafb;--line:#d5dde4;--text:#17222d;--mute:#56687a;--accent:#1f6b54;--on:#fff;--danger:#b4332b}
@@ -72,7 +72,7 @@ dialog .bar{margin:16px 0 0;justify-content:flex-end}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><h1>Ledger</h1><small id="today"></small></div>
+  <div class="brand"><h1>Diary</h1><small id="today"></small></div>
   <button id="backup">Backup</button>
   <button id="restore">Restore</button>
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
@@ -302,9 +302,9 @@ $('restoreFile').onchange=async e=>{
 /* Install metadata, used only when served over http(s) */
 function addManifest(){
   if(!location.protocol.startsWith('http'))return;
-  const icon=size=>{const c=h('canvas',{width:size,height:size}),g=c.getContext('2d');g.fillStyle='#121a23';g.fillRect(0,0,size,size);g.fillStyle='#8fc3ae';g.font='bold '+size*.6+'px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText('L',size/2,size/2);return {src:c.toDataURL(),sizes:size+'x'+size,type:'image/png'};};
+  const icon=size=>{const c=h('canvas',{width:size,height:size}),g=c.getContext('2d');g.fillStyle='#121a23';g.fillRect(0,0,size,size);g.fillStyle='#8fc3ae';g.font='bold '+size*.6+'px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText('D',size/2,size/2);return {src:c.toDataURL(),sizes:size+'x'+size,type:'image/png'};};
   const url=location.href.split('#')[0];
-  const m={name:'Ledger',short_name:'Ledger',start_url:url,scope:new URL('.',url).href,display:'standalone',background_color:'#121a23',theme_color:'#121a23',icons:[icon(192),icon(512)]};
+  const m={name:'Diary',short_name:'Diary',start_url:url,scope:new URL('.',url).href,display:'standalone',background_color:'#121a23',theme_color:'#121a23',icons:[icon(192),icon(512)]};
   document.head.append(h('link',{rel:'manifest',href:URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}),h('link',{rel:'apple-touch-icon',href:m.icons[0].src}));
 }
 
@@ -325,6 +325,7 @@ document.addEventListener('visibilitychange',showDate);
   document.querySelectorAll('button').forEach(b=>b.disabled=false);
   render();addManifest();
 })();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
