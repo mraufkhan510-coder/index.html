@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121a23">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ledger</title>
+<style>
+:root{color-scheme:dark;--bg:#121a23;--card:#1a2430;--field:#141d27;--line:#2d3b4b;--text:#e9eef3;--mute:#9aabbc;--accent:#8fc3ae;--on:#0e1d18;--danger:#f09088}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f4;--card:#fff;--field:#f8fafb;--line:#d5dde4;--text:#17222d;--mute:#56687a;--accent:#1f6b54;--on:#fff;--danger:#b4332b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+header .wrap{display:flex;align-items:center;gap:8px}
+h1{font:700 23px Georgia,serif}
+.brand{flex:1}
+small,.mute{color:var(--mute);font-size:13px}
+.brand small{display:block}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:7px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:650}
+button.danger{color:var(--danger);background:none}
+.icon{display:grid;place-items:center;width:40px;padding:0}
+svg{width:22px;height:22px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-top:14px}
+.card,.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.total{display:block;font:700 34px/1.2 Georgia,serif;font-variant-numeric:tabular-nums;padding-bottom:6px;margin:2px 0 6px;border-bottom:4px double var(--accent);overflow-wrap:anywhere}
+form{display:grid;gap:9px;margin:12px 0}
+input,textarea{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+input[type=date]{min-height:45px;-webkit-appearance:none;appearance:none}
+ul{list-style:none;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 12px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.grow small{display:block}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.done .grow,.done .amt{text-decoration:line-through;opacity:.55}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex-shrink:0;padding:0;border:2px solid var(--mute);border-radius:7px;cursor:pointer;display:grid;place-content:center}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{content:"✓";color:var(--on);font-weight:800}
+.empty{color:var(--mute);text-align:center;padding:26px 10px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.open{width:100%;text-align:left;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.badge{display:flex;align-items:center;gap:4px;color:var(--accent);flex-shrink:0}
+.badge svg{width:18px;height:18px}
+#editor{display:grid;gap:10px}
+#editor .bar{margin:0}
+#body{min-height:38vh;resize:vertical}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.thumb{position:relative;width:92px;height:92px}
+.thumb .view{width:100%;height:100%;padding:0;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .rm{position:absolute;top:4px;right:4px;width:28px;min-height:28px;padding:0;color:var(--danger)}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mute);border-top:3px solid transparent;border-radius:0;padding:7px 0;font-size:12px}
+nav button[aria-current=page]{color:var(--accent);border-top-color:var(--accent);font-weight:700}
+dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(90vw,360px)}
+dialog::backdrop{background:#000a}
+dialog .bar{margin:16px 0 0;justify-content:flex-end}
+#lightbox{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:#000;padding:12px}
+#lightbox img{width:100%;height:100%;object-fit:contain}
+#lightbox button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;color:#fff;background:#222c}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:9px 15px;border-radius:10px;width:max-content;max-width:90vw}
+@media(max-width:420px){header button:not(.icon){padding:7px 9px;font-size:13px}}
+@media(min-width:700px){.total{font-size:42px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><h1>Ledger</h1><small id="today"></small></div>
+  <button id="backup">Backup</button>
+  <button id="restore">Restore</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  <button id="theme" class="icon" aria-label="Toggle dark or light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg></button>
+</div></header>
+
+<main class="wrap">
+<section id="spent">
+  <div class="card"><span class="mute">Total spent</span><strong class="total" id="spentTotal"></strong></div>
+  <form id="spentForm">
+    <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (PKR)" aria-label="Amount in PKR" required>
+    <input name="note" placeholder="Note or description" aria-label="Note" required>
+    <input name="date" type="date" aria-label="Date" required>
+    <button class="primary">+ Add Spent</button>
+  </form>
+  <ul id="spentList"></ul>
+</section>
+
+<section id="receivables" hidden>
+  <div class="card"><span class="mute">Pending receivables</span><strong class="total" id="pendingTotal"></strong><span class="mute" id="recvStats"></span></div>
+  <form id="recvForm">
+    <input name="person" placeholder="Person or client name" aria-label="Person or client name" required>
+    <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Amount (PKR)" aria-label="Amount in PKR" required>
+    <input name="note" placeholder="Note or description" aria-label="Note">
+    <button class="primary">+ Add Receivable</button>
+  </form>
+  <ul id="recvList"></ul>
+</section>
+
+<section id="tasks" hidden>
+  <div class="card"><h2 id="taskCount"></h2></div>
+  <form id="taskForm">
+    <input name="text" placeholder="What needs doing?" aria-label="Task" required>
+    <button class="primary">+ Add Task</button>
+  </form>
+  <ul id="taskList"></ul>
+</section>
+
+<section id="notes" hidden>
+  <div id="folder">
+    <div class="bar"><h2>Notes</h2><button class="primary" id="newNote">+ New Note</button></div>
+    <ul id="noteList"></ul>
+  </div>
+  <div id="editor" hidden>
+    <div class="bar"><button id="back">Back</button><button class="danger" id="delNote">Delete Note</button></div>
+    <input id="title" placeholder="Title" aria-label="Note title">
+    <textarea id="body" placeholder="Start writing" aria-label="Note body"></textarea>
+    <button id="attach">Attach Image</button>
+    <input type="file" id="imageFile" accept="image/*" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</section>
+</main>
+
+<nav><div class="wrap">
+  <button data-tab="spent" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/></svg>Spent</button>
+  <button data-tab="receivables"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Receivables</button>
+  <button data-tab="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>Tasks</button>
+  <button data-tab="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Notes</button>
+</div></nav>
+
+<dialog id="ask"><p id="askText"></p><form method="dialog" class="bar"><button value="no">Cancel</button><button value="yes" class="primary" id="askYes"></button></form></dialog>
+<dialog id="lightbox" aria-label="Image viewer"><img id="bigImg" alt="Attached image"><button id="closeBox">Close</button></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STORES=['spent','recv','tasks','notes'];
+const data={spent:[],recv:[],tasks:[],notes:[]};
+let db=null,current=null,toastTimer;
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3500);}
+function ask(text,yes){return new Promise(res=>{const d=$('ask');$('askText').textContent=text;$('askYes').textContent=yes;d.returnValue='no';d.onclose=()=>res(d.returnValue==='yes');d.showModal();});}
+
+/* Storage */
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('ledger-db',1);
+  r.onupgradeneeded=()=>[...STORES,'meta'].forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+});}
+function write(stores,work){
+  if(!db)return Promise.resolve(false);
+  return new Promise(res=>{
+    const fail=()=>{toast('Could not save. Check device storage.');res(false);};
+    try{const tx=db.transaction(stores,'readwrite');tx.oncomplete=()=>res(true);tx.onabort=fail;work(tx);}catch(e){fail();}
+  });
+}
+const save=(s,item)=>write([s],tx=>tx.objectStore(s).put(item));
+const readAll=s=>new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+function add(s,fields){const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),created:Date.now(),...fields};data[s].push(item);save(s,item);return item;}
+function remove(s,id){data[s]=data[s].filter(x=>x.id!==id);write([s],tx=>tx.objectStore(s).delete(id));}
+async function confirmRemove(s,id,label){if(await ask('Delete this '+label+'?','Delete')){remove(s,id);render();return true;}return false;}
+
+/* Helpers */
+const money=n=>'PKR '+n.toLocaleString('en-PK',{maximumFractionDigits:2});
+const sum=list=>list.reduce((t,x)=>t+Math.round(x.amount*100),0)/100;
+const isoToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+const niceDate=s=>{const d=new Date(s+'T00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});};
+function h(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e;}
+const del=(s,id,label)=>h('button',{className:'danger',textContent:'Delete',onclick:()=>confirmRemove(s,id,label)});
+const info=(main,sub)=>h('div',{className:'grow'},h('div',{textContent:main}),sub&&h('small',{textContent:sub}));
+function fill(id,list,row,empty){$(id).replaceChildren(...(list.length?list.map(row):[h('li',{className:'empty',textContent:empty})]));}
+const newest=list=>[...list].sort((a,b)=>b.created-a.created);
+
+/* Rendering */
+function render(){
+  $('spentTotal').textContent=money(sum(data.spent));
+  fill('spentList',newest(data.spent).sort((a,b)=>b.date.localeCompare(a.date)),x=>h('li',{className:'item'},
+    info(x.note,niceDate(x.date)),h('span',{className:'amt',textContent:money(x.amount)}),del('spent',x.id,'entry')),'No spending yet. Add your first entry above.');
+
+  const pending=data.recv.filter(x=>!x.received),got=data.recv.filter(x=>x.received);
+  $('pendingTotal').textContent=money(sum(pending));
+  $('recvStats').textContent=pending.length+' pending. Total received: '+money(sum(got));
+  fill('recvList',newest(data.recv).sort((a,b)=>a.received-b.received),x=>h('li',{className:'item'+(x.received?' done':'')},
+    h('div',{className:'grow'},h('div',{textContent:x.person}),x.note&&h('small',{textContent:x.note}),h('span',{className:'amt',textContent:money(x.amount)})),
+    h('button',{textContent:x.received?'Received':'Pending',title:x.received?'Mark as pending':'Mark as received',className:x.received?'':'primary',onclick:()=>{x.received=!x.received;save('recv',x);render();}}),
+    del('recv',x.id,'receivable')),'No receivables yet. Add who owes you above.');
+
+  const left=data.tasks.filter(x=>!x.done).length;
+  $('taskCount').textContent=left+(left===1?' task':' tasks')+' remaining';
+  fill('taskList',newest(data.tasks).sort((a,b)=>a.done-b.done),x=>h('li',{className:'item'+(x.done?' done':'')},
+    h('input',{type:'checkbox',checked:x.done,ariaLabel:'Completed: '+x.text,onchange:()=>{x.done=!x.done;save('tasks',x);render();}}),
+    info(x.text),del('tasks',x.id,'task')),'No tasks yet. Add one above.');
+
+  fill('noteList',[...data.notes].sort((a,b)=>b.updated-a.updated),n=>{
+    const btn=h('button',{className:'open',onclick:()=>openNote(n)},info(n.title||'Untitled note',n.body.slice(0,70)||'No text'));
+    if(n.images.length){
+      const badge=h('span',{className:'badge',title:n.images.length+' images'});
+      badge.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 18 5-6 4 4 3-3 4 5"/><circle cx="16" cy="9" r="1"/></svg>';
+      badge.append(String(n.images.length));btn.append(badge);
+    }
+    return h('li',{},btn);
+  },'No notes yet. Tap New Note to start.');
+}
+
+/* Notes */
+function openNote(n){current=n;$('title').value=n.title;$('body').value=n.body;renderThumbs();$('folder').hidden=true;$('editor').hidden=false;scrollTo(0,0);}
+function closeNote(){current=null;$('editor').hidden=true;$('folder').hidden=false;render();}
+function touch(n){n.updated=Date.now();return save('notes',n);}
+function renderThumbs(){
+  $('thumbs').replaceChildren(...current.images.map((src,i)=>h('div',{className:'thumb'},
+    h('button',{className:'view',ariaLabel:'View image '+(i+1),onclick:()=>{$('bigImg').src=src;$('lightbox').showModal();}},h('img',{src,alt:'Attachment '+(i+1)})),
+    h('button',{className:'rm',textContent:'✕',ariaLabel:'Remove image '+(i+1),onclick:async()=>{
+      const n=current;if(!await ask('Remove this image?','Remove'))return;
+      n.images.splice(n.images.indexOf(src),1);touch(n);if(current===n)renderThumbs();}}))));
+}
+function compress(file){return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const k=Math.min(1,1280/Math.max(img.width,img.height));
+    const c=h('canvas',{width:Math.max(1,Math.round(img.width*k)),height:Math.max(1,Math.round(img.height*k))}),g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8));
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);rej();};
+  img.src=url;
+});}
+$('newNote').onclick=()=>{openNote(add('notes',{title:'',body:'',images:[],updated:Date.now()}));$('title').focus();};
+$('back').onclick=closeNote;
+$('delNote').onclick=async()=>{if(await confirmRemove('notes',current.id,'note'))closeNote();};
+$('title').oninput=e=>{current.title=e.target.value;touch(current);};
+$('body').oninput=e=>{current.body=e.target.value;touch(current);};
+$('attach').onclick=()=>$('imageFile').click();
+$('imageFile').onchange=async e=>{
+  const n=current,files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    try{
+      const src=await compress(f);
+      if(!data.notes.includes(n))return;
+      n.images.push(src);await touch(n);
+      if(current===n)renderThumbs();else if(!current)render();
+    }catch(err){toast('Could not read that image. Try JPG or PNG.');}
+  }
+};
+$('closeBox').onclick=()=>$('lightbox').close();
+
+/* Forms */
+$('spentForm').onsubmit=e=>{e.preventDefault();const f=e.target.elements,amount=Number(f.amount.value),note=f.note.value.trim();
+  if(!(amount>0)||!note)return toast('Enter an amount and a note.');
+  add('spent',{amount,note,date:f.date.value});e.target.reset();f.date.value=isoToday();render();};
+$('recvForm').onsubmit=e=>{e.preventDefault();const f=e.target.elements,amount=Number(f.amount.value),person=f.person.value.trim();
+  if(!(amount>0)||!person)return toast('Enter a name and an amount.');
+  add('recv',{person,amount,note:f.note.value.trim(),received:false});e.target.reset();render();};
+$('taskForm').onsubmit=e=>{e.preventDefault();const text=e.target.elements.text.value.trim();
+  if(!text)return toast('Enter a task.');
+  add('tasks',{text,done:false});e.target.reset();render();};
+
+/* Navigation and theme */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  if(current)closeNote();
+  document.querySelectorAll('nav button').forEach(x=>{x.removeAttribute('aria-current');$(x.dataset.tab).hidden=x!==b;});
+  b.setAttribute('aria-current','page');scrollTo(0,0);
+});
+function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#121a23':'#eef1f4';}
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(t);save('meta',{id:'theme',value:t});};
+
+/* Backup and restore */
+$('backup').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'ledger',version:1,exported:new Date().toISOString(),data})],{type:'application/json'});
+  const a=h('a',{href:URL.createObjectURL(blob),download:'ledger-backup-'+isoToday()+'.json'});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  toast('Backup downloaded');
+};
+function clean(backup){
+  if(backup?.app!=='ledger'||!STORES.every(s=>Array.isArray(backup.data?.[s])))throw new Error('bad file');
+  const str=v=>String(v??''),num=v=>Number.isFinite(+v)?+v:0;
+  const shape={
+    spent:x=>({amount:num(x.amount),note:str(x.note),date:str(x.date)}),
+    recv:x=>({person:str(x.person),amount:num(x.amount),note:str(x.note),received:!!x.received}),
+    tasks:x=>({text:str(x.text),done:!!x.done}),
+    notes:x=>({title:str(x.title),body:str(x.body),updated:num(x.updated),images:(Array.isArray(x.images)?x.images:[]).filter(i=>typeof i==='string'&&i.startsWith('data:image/'))})
+  };
+  return Object.fromEntries(STORES.map(s=>[s,backup.data[s].map(x=>{if(!x?.id)throw new Error('bad item');return {id:str(x.id),created:num(x.created),...shape[s](x)};})]));
+}
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let next;
+  try{next=clean(JSON.parse(await file.text()));}catch(err){return toast('That file is not a valid Ledger backup.');}
+  if(!await ask('Replace everything in Ledger with this backup?','Restore'))return;
+  const ok=await write(STORES,tx=>STORES.forEach(s=>{const o=tx.objectStore(s);o.clear();next[s].forEach(x=>o.put(x));}));
+  if(db&&!ok)return;
+  Object.assign(data,next);if(current)closeNote();render();toast('Backup restored');
+};
+
+/* Install metadata, used only when served over http(s) */
+function addManifest(){
+  if(!location.protocol.startsWith('http'))return;
+  const icon=size=>{const c=h('canvas',{width:size,height:size}),g=c.getContext('2d');g.fillStyle='#121a23';g.fillRect(0,0,size,size);g.fillStyle='#8fc3ae';g.font='bold '+size*.6+'px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText('L',size/2,size/2);return {src:c.toDataURL(),sizes:size+'x'+size,type:'image/png'};};
+  const url=location.href.split('#')[0];
+  const m={name:'Ledger',short_name:'Ledger',start_url:url,scope:new URL('.',url).href,display:'standalone',background_color:'#121a23',theme_color:'#121a23',icons:[icon(192),icon(512)]};
+  document.head.append(h('link',{rel:'manifest',href:URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}),h('link',{rel:'apple-touch-icon',href:m.icons[0].src}));
+}
+
+/* Start */
+function showDate(){$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+document.addEventListener('visibilitychange',showDate);
+(async()=>{
+  showDate();$('spentForm').elements.date.value=isoToday();
+  document.querySelectorAll('main button, header button').forEach(b=>b.disabled=true);
+  try{
+    db=await openDB();
+    const lists=await Promise.all(STORES.map(readAll));
+    STORES.forEach((s,i)=>data[s]=lists[i]);
+    const meta=await readAll('meta');
+    const t=meta.find(m=>m.id==='theme');if(t)setTheme(t.value);
+    navigator.storage?.persist?.();
+  }catch(e){db=null;toast('Storage is unavailable. Changes will be lost on close.');}
+  document.querySelectorAll('button').forEach(b=>b.disabled=false);
+  render();addManifest();
+})();
+</script>
+</body>
+</html>
